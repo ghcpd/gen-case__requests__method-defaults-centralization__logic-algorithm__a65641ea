@@ -1,0 +1,70 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_gen-case__requests__method-defaults-centralization__logic-algorithm__a65641ea_claude-opus-4.6_fyw8yw1b/repo  (read & edit files here)
+- Docker container: bugbash-d804f415  (test here, repo mounted at /repo)
+
+## Problem Statement
+## HEAD requests ignoring allow_redirects=True after upgrade
+
+Hey all, I just upgraded to the latest version of requests and I'm running into a weird issue with HEAD requests and redirects.
+
+I have a monitoring script that checks whether certain URLs are still live by doing HEAD requests and following redirects. Something like:
+
+```python
+import requests
+resp = requests.head('http://mysite.com/old-page', allow_redirects=True)
+print(resp.status_code)
+```
+
+Before the upgrade, this would follow the 301 redirect chain and give me a 200 at the final destination. Now it just gives me 301 and stops there — as if `allow_redirects=True` is being completely ignored.
+
+Weird thing is, if I use `requests.get()` with the same URL, redirects work perfectly fine. It's only HEAD that seems broken.
+
+I also tried using a session directly:
+
+```python
+with requests.Session() as s:
+    resp = s.head('http://mysite.com/old-page', allow_redirects=True)
+```
+
+...and that DOES work correctly. So it seems like the issue is specific to using `requests.head()` directly, not through a session.
+
+My environment:
+- Python 3.10
+- requests (latest from pip)
+- Ubuntu 22.04
+
+Not sure if maybe something changed with how redirect defaults are handled? Or maybe there's some kind of conflict with another installed package? I haven't changed anything else in my environment.
+
+This is kind of a showstopper for me because my entire monitoring suite relies on HEAD requests following redirects, and I'd really rather not have to rewrite everything to use sessions. Any ideas?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-d804f415 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__method-defaults-centralization__logic-algorithm__a65641ea_claude-opus-4.6_fyw8yw1b/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-d804f415 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_http_301_doesnt_change_head_to_get tests/test_requests.py::TestRequests::test_http_302_doesnt_change_head_to_get tests/test_requests.py::TestRequests::test_http_303_doesnt_change_head_to_get -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__method-defaults-centralization__logic-algorithm__a65641ea_claude-opus-4.6_fyw8yw1b/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__method-defaults-centralization__logic-algorithm__a65641ea_claude-opus-4.6_fyw8yw1b/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-d804f415 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_http_301_doesnt_change_head_to_get tests/test_requests.py::TestRequests::test_http_302_doesnt_change_head_to_get tests/test_requests.py::TestRequests::test_http_303_doesnt_change_head_to_get -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__method-defaults-centralization__logic-algorithm__a65641ea_claude-opus-4.6_fyw8yw1b/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
