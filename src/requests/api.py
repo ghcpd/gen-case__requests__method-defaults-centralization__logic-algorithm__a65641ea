@@ -34,8 +34,8 @@ def _apply_method_defaults(method, kwargs):
     if defaults is None:
         return kwargs
 
-    merged = dict(kwargs)
-    merged.update(defaults)
+    merged = dict(defaults)
+    merged.update(kwargs)
     return merged
 
 
